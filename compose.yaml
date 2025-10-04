@@ -1,0 +1,27 @@
+services:
+  discovery-service:
+    container_name: discovery-service
+    image: discovery-service:${TAG_IMAGE}
+    build:
+      context: ./
+      dockerfile: Dockerfile.dev
+    depends_on:
+      config-server:
+          condition: service_healthy
+          restart: true
+    develop:
+      watch:
+        - path: ./src
+          action: sync
+          target: /app/src
+        - path: ./pom.xml
+          action: rebuild
+    ports:
+      - 8004:8761
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8004/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    
